@@ -11,20 +11,21 @@ jobs:
   gemini:
     if: >
       github.event_name == 'workflow_dispatch' ||
-      contains(github.event.comment.body, '@gemini-cli') ||
+      (github.event_name == 'issue_comment' && contains(github.event.comment.body, '@gemini-cli')) ||
       github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: write
       pull-requests: write
       issues: write
-
     steps:
       - uses: actions/checkout@v4
       - name: Run Gemini CLI
         uses: google-github-actions/run-gemini-cli@v0.1.22
         env:
           GEMINI_CLI_TRUST_WORKSPACE: 'true'
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
           gemini_model: gemini-4-hydrogen
+          prompt: ${{ github.event_name == 'issue_comment' && github.event.comment.body || '' }}
